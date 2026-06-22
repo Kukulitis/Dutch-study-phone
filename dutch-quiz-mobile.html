@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Dutch Quiz - Prepositions & Culture</title>
+<style>
+  :root{
+    --green:#94a800;--green-dark:#7d8f00;--navy:#16384d;--navy-soft:#234c63;
+    --teal:#4fc3d9;--paper:#f7f8f2;--card:#fff;--line:#e1e4d6;--ink:#1f2730;
+    --muted:#67707a;--good:#2e8b57;--good-bg:#e7f7ee;--bad:#c0392b;--bad-bg:#fdecea;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--paper);color:var(--ink);line-height:1.5;font-size:17px;-webkit-text-size-adjust:100%;}
+  .app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
+
+  /* header + top nav */
+  .hd{background:var(--navy);color:#fff;padding:12px 16px 0;position:sticky;top:0;z-index:5;}
+  .hd .brand{font-weight:800;font-size:.9rem;letter-spacing:.3px;opacity:.9;}
+  .hd .brand span{color:var(--teal);}
+  .topnav{display:flex;gap:6px;margin-top:10px;}
+  .tnav{flex:1;border:none;background:transparent;color:#cfd8de;font-family:inherit;font-weight:700;
+    font-size:1rem;padding:11px 0;cursor:pointer;border-bottom:3px solid transparent;}
+  .tnav.on{color:#fff;border-bottom-color:var(--teal);}
+  .prog{height:5px;background:rgba(255,255,255,.18);overflow:hidden;}
+  .prog>i{display:block;height:100%;background:var(--teal);width:0;transition:width .25s;}
+
+  .body{flex:1;padding:18px;display:flex;flex-direction:column;}
+
+  /* home / topic select */
+  .home h2{color:var(--navy);font-size:1.2rem;margin:4px 0 2px;}
+  .home p{color:var(--muted);margin:0 0 16px;font-size:.93rem;}
+  .topic{display:block;width:100%;text-align:left;border:none;border-radius:14px;padding:16px 18px;
+    margin-bottom:11px;font-family:inherit;cursor:pointer;color:#fff;font-size:1.08rem;font-weight:700;
+    box-shadow:0 2px 6px rgba(0,0,0,.08);transition:transform .08s;}
+  .topic:active{transform:scale(.98);}
+  .topic small{display:block;font-weight:500;font-size:.8rem;opacity:.92;margin-top:3px;}
+  .t-prepm{background:linear-gradient(135deg,#5ccadf,#37acc6);}
+  .t-prep{background:linear-gradient(135deg,#2f9fb8,#1f7e93);}
+  .t-cult{background:linear-gradient(135deg,#94a800,#7d8f00);}
+  .t-mix{background:linear-gradient(135deg,#16384d,#284f66);}
+  .setting{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;}
+  .setting label{font-size:.84rem;color:var(--muted);font-weight:600;}
+  .seg{display:flex;gap:6px;margin-top:8px;}
+  .seg button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:9px 0;
+    font-family:inherit;font-weight:700;font-size:.95rem;color:var(--navy-soft);cursor:pointer;}
+  .seg button.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+
+  /* question */
+  .qwrap{flex:1;display:flex;flex-direction:column;}
+  .qmeta{font-size:.8rem;color:var(--muted);font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;}
+  .q{font-size:1.28rem;font-weight:700;color:var(--navy);margin:2px 0 20px;line-height:1.35;}
+  .q .gap{color:var(--teal);}
+  .opts{display:flex;flex-direction:column;gap:11px;}
+  .opt{display:flex;align-items:center;gap:12px;border:2px solid var(--line);background:#fff;
+    border-radius:13px;padding:15px 16px;font-family:inherit;font-size:1.05rem;cursor:pointer;
+    color:var(--ink);text-align:left;min-height:56px;transition:transform .06s;width:100%;}
+  .opt:active{transform:scale(.985);}
+  .opt .key{flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:#eef0e4;color:var(--navy);
+    font-weight:800;font-size:.85rem;display:grid;place-items:center;}
+  .opt.right{border-color:var(--good);background:var(--good-bg);color:var(--good);font-weight:700;}
+  .opt.right .key{background:var(--good);color:#fff;}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad);}
+  .opt.wrong .key{background:var(--bad);color:#fff;}
+  .opt.dim{opacity:.55;}
+  .ex{margin-top:16px;background:#fff7e8;border:1px solid #f0dcb0;border-radius:11px;
+    padding:12px 14px;font-size:.92rem;color:#7a5a1a;display:none;}
+  .ex.show{display:block;}
+  .footer{padding:14px 2px 22px;}
+  .next{width:100%;background:var(--green);color:#fff;border:none;border-radius:13px;padding:16px;
+    font-family:inherit;font-weight:800;font-size:1.08rem;cursor:pointer;visibility:hidden;}
+  .next:active{background:var(--green-dark);}
+
+  /* results */
+  .res{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;}
+  .res .ring{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;
+    background:conic-gradient(var(--green) var(--deg,0deg),#e6e9da 0deg);margin-bottom:8px;}
+  .res .ring .inner{width:118px;height:118px;border-radius:50%;background:#fff;display:grid;place-items:center;}
+  .res .pct{font-size:2rem;font-weight:800;color:var(--navy);line-height:1;}
+  .res .sub{color:var(--muted);font-size:.82rem;}
+  .res h2{color:var(--navy);margin:6px 0 0;}
+  .res .msg{color:var(--muted);font-size:.95rem;margin:0 0 8px;}
+  .res .btns{display:flex;flex-direction:column;gap:10px;width:100%;max-width:300px;margin-top:8px;}
+  .res .again{background:var(--green);color:#fff;border:none;border-radius:13px;padding:15px;font-family:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;}
+  .res .home-btn{background:#fff;color:var(--navy);border:2px solid var(--line);border-radius:13px;padding:14px;font-family:inherit;font-weight:700;font-size:1rem;cursor:pointer;}
+
+  /* study page */
+  .subtabs{display:flex;gap:8px;margin-bottom:14px;}
+  .sub{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:9px 0;
+    font-family:inherit;font-weight:700;font-size:.92rem;color:var(--navy-soft);cursor:pointer;}
+  .sub.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .scard{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-bottom:13px;}
+  .scard h3{color:var(--navy);font-size:1.02rem;margin:0 0 9px;display:flex;align-items:center;gap:8px;}
+  .scard h3 .dot{width:10px;height:10px;border-radius:3px;background:var(--green);flex:0 0 10px;}
+  .row2{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line);}
+  .row2:last-child{border-bottom:none;}
+  .row2 .nl{font-weight:700;color:var(--navy);}
+  .row2 .en{color:var(--muted);text-align:right;}
+  .sline{padding:6px 0;border-bottom:1px dashed var(--line);font-size:.95rem;}
+  .sline:last-child{border-bottom:none;}
+  .sline b{color:var(--green-dark);}
+  .note{font-size:.84rem;color:var(--muted);margin:-4px 0 14px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hd">
+    <div class="brand">DE <span>HAAGSE</span> · Dutch</div>
+    <div class="topnav">
+      <button class="tnav on" id="nav-quiz">Quiz</button>
+      <button class="tnav" id="nav-study">Study</button>
+    </div>
+    <div class="prog" id="prog" style="display:none"><i></i></div>
+  </div>
+  <div class="body" id="screen"></div>
+</div>
+
+<script>
+/* ================= QUESTION POOLS (correct first, then 3 wrong) ================= */
+const PREP=[
+  // ---- pure meanings (no ex field) NL -> EN ----
+  {q:"What does <b>op</b> mean?",c:"on",w:["between","in","next to"]},
+  {q:"What does <b>in</b> mean?",c:"in",w:["on","under","behind"]},
+  {q:"What does <b>onder</b> mean?",c:"under",w:["above","on","next to"]},
+  {q:"What does <b>boven</b> mean?",c:"above",w:["under","between","behind"]},
+  {q:"What does <b>naast</b> mean?",c:"next to",w:["between","behind","in front of"]},
+  {q:"What does <b>tussen</b> mean?",c:"between",w:["next to","under","above"]},
+  {q:"What does <b>achter</b> mean?",c:"behind",w:["in front of","next to","above"]},
+  {q:"What does <b>voor</b> mean?",c:"in front of / before",w:["behind","after","under"]},
+  {q:"What does <b>bij</b> mean?",c:"at / near",w:["through","between","above"]},
+  {q:"What does <b>naar</b> mean?",c:"to (a place)",w:["from","with","on"]},
+  {q:"What does <b>van</b> mean?",c:"from / of",w:["to","with","under"]},
+  {q:"What does <b>uit</b> mean?",c:"out of / from",w:["into","onto","between"]},
+  {q:"What does <b>met</b> mean?",c:"with",w:["without","to","on"]},
+  {q:"What does <b>om</b> mean (time)?",c:"at (a clock time)",w:["in","on","to"]},
+  {q:"What does <b>over</b> mean?",c:"over / about",w:["under","behind","with"]},
+  {q:"What does <b>door</b> mean?",c:"through",w:["past","over","next to"]},
+  {q:"What does <b>langs</b> mean?",c:"past / along",w:["through","between","above"]},
+  {q:"What does <b>tot</b> mean?",c:"until / up to",w:["from","with","near"]},
+  {q:"What does <b>tegenover</b> mean?",c:"opposite",w:["next to","behind","between"]},
+  {q:"What does <b>zonder</b> mean?",c:"without",w:["with","before","under"]},
+  {q:"What does <b>tijdens</b> mean?",c:"during",w:["before","after","without"]},
+  // ---- pure meanings EN -> NL ----
+  {q:"Which Dutch word means <b>between</b>?",c:"tussen",w:["naast","onder","achter"]},
+  {q:"Which Dutch word means <b>next to</b>?",c:"naast",w:["tussen","voor","bij"]},
+  {q:"Which Dutch word means <b>under</b>?",c:"onder",w:["boven","op","in"]},
+  {q:"Which Dutch word means <b>on</b>?",c:"op",w:["in","onder","naast"]},
+  {q:"Which Dutch word means <b>through</b>?",c:"door",w:["langs","over","om"]},
+  {q:"Which Dutch word means <b>opposite</b>?",c:"tegenover",w:["naast","achter","voor"]},
+  {q:"Which Dutch word means <b>behind</b>?",c:"achter",w:["voor","naast","boven"]},
+  {q:"Which Dutch word means <b>above</b>?",c:"boven",w:["onder","tussen","bij"]},
+  // ---- fixed verb + preposition (have ex field) ----
+  {q:"Ik wacht <span class='gap'>___</span> de bus.",c:"op",w:["naar","aan","voor"],ex:"wachten op = to wait for."},
+  {q:"Ik denk vaak <span class='gap'>___</span> jou.",c:"aan",w:["van","op","naar"],ex:"denken aan = to think of."},
+  {q:"Zij houdt <span class='gap'>___</span> klassieke muziek.",c:"van",w:["over","met","aan"],ex:"houden van = to love / like."},
+  {q:"We kijken <span class='gap'>___</span> een film.",c:"naar",w:["op","aan","voor"],ex:"kijken naar = to watch."},
+  {q:"Luister <span class='gap'>___</span> de docent!",c:"naar",w:["aan","op","om"],ex:"luisteren naar = to listen to."},
+  {q:"Ik zoek <span class='gap'>___</span> mijn sleutels.",c:"naar",w:["op","aan","voor"],ex:"zoeken naar = to look for."},
+  {q:"We praten <span class='gap'>___</span> het werk.",c:"over",w:["aan","naar","uit"],ex:"praten over = to talk about."},
+  {q:"Ben je bang <span class='gap'>___</span> honden?",c:"voor",w:["van","om","met"],ex:"bang zijn voor = to be afraid of."},
+  {q:"Ik heb zin <span class='gap'>___</span> koffie.",c:"in",w:["op","aan","met"],ex:"zin hebben in = to feel like."},
+  {q:"We beginnen <span class='gap'>___</span> de les.",c:"met",w:["aan","op","in"],ex:"beginnen met = to start with."},
+  {q:"Kun je me helpen <span class='gap'>___</span> de afwas?",c:"met",w:["aan","op","voor"],ex:"helpen met = to help with."},
+  {q:"Ik moet wennen <span class='gap'>___</span> het weer.",c:"aan",w:["op","met","in"],ex:"wennen aan = to get used to."},
+  {q:"Hij lacht <span class='gap'>___</span> de grap.",c:"om",w:["over","aan","naar"],ex:"lachen om = to laugh at."},
+  {q:"Zij is tevreden <span class='gap'>___</span> haar cijfer.",c:"met",w:["over","aan","van"],ex:"tevreden zijn met = to be satisfied with."},
+  {q:"Hij neemt deel <span class='gap'>___</span> de wedstrijd.",c:"aan",w:["met","op","in"],ex:"deelnemen aan = to take part in."},
+  {q:"Hij stopt <span class='gap'>___</span> roken.",c:"met",w:["van","op","aan"],ex:"stoppen met = to stop / quit."},
+  {q:"Ik geloof <span class='gap'>___</span> jou.",c:"in",w:["aan","op","met"],ex:"geloven in = to believe in."}
+];
+const PREP_MEANINGS = PREP.filter(x=>!x.ex);
+
+const CULT=[
+  {q:"In which century was the Dutch <b>Golden Age</b>?",c:"17th century",w:["15th century","19th century","21st century"]},
+  {q:"Who painted <b>The Night Watch</b>?",c:"Rembrandt",w:["Vermeer","Mondriaan","Van Gogh"]},
+  {q:"Who painted <b>The Milkmaid</b> and <b>Girl with a Pearl Earring</b>?",c:"Vermeer",w:["Rembrandt","Rachel Ruysch","Escher"]},
+  {q:"Rachel Ruysch is famous for painting...",c:"flower still lifes",w:["portraits","beach scenes","abstract shapes"]},
+  {q:"Who painted <b>Starry Night</b>?",c:"Van Gogh",w:["Mesdag","Mondriaan","Rembrandt"]},
+  {q:"Van Gogh worked in which century?",c:"19th century",w:["17th century","20th century","21st century"]},
+  {q:"Van Gogh's style is best described as...",c:"impressionistic, emotional brushstrokes",w:["abstract primary colours","minimal","conceptual performance"]},
+  {q:"Mesdag is known for paintings of...",c:"the sea and the beach (Hague School)",w:["flowers","abstract squares","fashion"]},
+  {q:"Mondriaan used mainly which colours?",c:"primary colours (red, yellow, blue)",w:["pastels","earth tones","only black and white"]},
+  {q:"Mondriaan's style is...",c:"abstract",w:["realistic","impressionistic","baroque"]},
+  {q:"Escher is famous for...",c:"mathematical illusions",w:["flower still lifes","beach scenes","fashion design"]},
+  {q:"Bas Jan Ader's art was mainly...",c:"conceptual / performance-based",w:["oil portraits","abstract painting","landscape painting"]},
+  {q:"Rineke Dijkstra works in which medium?",c:"photography",w:["sculpture","3D printing","music"]},
+  {q:"Iris van Herpen is a famous Dutch...",c:"fashion designer",w:["architect","composer","painter"]},
+  {q:"Iris van Herpen is known for using which technology?",c:"3D printing",w:["oil paint","etching","watercolour"]},
+  {q:"Studio Drift combines...",c:"nature and technology",w:["maths and music","fashion and food","sport and art"]},
+  {q:"\"Contemporary art\" refers to which century?",c:"21st century",w:["17th century","18th century","19th century"]},
+  {q:"Jan Pieterszoon Sweelinck was a famous...",c:"organist",w:["painter","architect","fashion designer"]},
+  {q:"Sweelinck was the 'house organist' of which church?",c:"the Old Church (Oude Kerk), Amsterdam",w:["the Dom, Utrecht","the Beurs van Berlage","the New Church, Delft"]},
+  {q:"Simeon ten Holt's <b>Canto Ostinato</b> is an example of...",c:"minimal music",w:["levenslied","electronic music","baroque opera"]},
+  {q:"Joep Beving makes which kind of music?",c:"neoclassical piano",w:["techno","opera","levenslied"]},
+  {q:"André Hazes jr is associated with which genre?",c:"levenslied (life songs)",w:["classical","electronic","jazz"]},
+  {q:"Armin van Buuren is famous for...",c:"electronic / dance music",w:["organ music","levenslied","opera"]},
+  {q:"Berlage was a famous Dutch...",c:"architect",w:["painter","composer","fashion designer"]},
+  {q:"Rem Koolhaas is a famous Dutch...",c:"architect",w:["DJ","painter","fashion designer"]},
+  {q:"Rem Koolhaas designed a well-known building in which foreign city?",c:"Beijing",w:["Paris","London","New York"]},
+  {q:"Which museum (in de Veluwe) holds a huge Van Gogh collection?",c:"Kröller-Müller",w:["Rijksmuseum","Stedelijk","NEMO"]},
+  {q:"The Anne Frank House is located in...",c:"Amsterdam",w:["Den Haag","Rotterdam","Utrecht"]},
+  {q:"Museum Voorlinden is located in...",c:"Den Haag",w:["Amsterdam","Eindhoven","Delft"]},
+  {q:"The Rijksmuseum is located in...",c:"Amsterdam",w:["Den Haag","Rotterdam","Utrecht"]},
+  {q:"Who directed the short film <b>Father and Daughter</b>?",c:"Michaël Dudok de Wit",w:["Rembrandt van Rijn","Rem Koolhaas","Joep Beving"]},
+  {q:"Which region includes Amsterdam, Rotterdam, Den Haag and Utrecht?",c:"the Randstad",w:["Brainport","de Veluwe","Zeeland"]},
+  {q:"The high-tech hub around Eindhoven is called...",c:"Brainport",w:["the Randstad","Seaport","Greenport"]},
+  {q:"The main seaport of the Netherlands is in...",c:"Rotterdam",w:["Amsterdam","Eindhoven","Den Haag"]},
+  {q:"Schiphol, the main airport, is near which city?",c:"Amsterdam",w:["Rotterdam","Eindhoven","Utrecht"]},
+  {q:"Which company makes machines for producing computer chips?",c:"ASML",w:["Heineken","ING","APG"]},
+  {q:"Heineken is a...",c:"brewer (beer)",w:["bank","insurer","chip maker"]},
+  {q:"ING is a...",c:"bank",w:["brewery","pension fund","airline"]},
+  {q:"Where do you register a new business?",c:"the KVK (Chamber of Commerce)",w:["the Belastingdienst","the apotheek","the UWV"]},
+  {q:"Which legal form makes you personally liable for the debts?",c:"eenmanszaak (sole proprietor)",w:["BV","NV","stichting"]},
+  {q:"Which legal form has shares that trade on the stock exchange?",c:"NV",w:["BV","eenmanszaak","VOF"]},
+  {q:"What is the minimum share capital for an NV?",c:"€45,000",w:["€0.01","€1,000","€100,000"]},
+  {q:"Which BTW (VAT) rate applies to most goods, like electronics?",c:"21%",w:["0%","9%","25%"]},
+  {q:"Which BTW (VAT) rate applies to food and books?",c:"9%",w:["0%","21%","19%"]},
+  {q:"\"zzp\" roughly means...",c:"a self-employed person / freelancer",w:["a type of tax","a public company","a pension fund"]},
+  {q:"In a Dutch office, arriving 5 minutes early is...",c:"appreciated",w:["considered rude","never done","only for the boss"]},
+  {q:"The 'poldermodel' means...",c:"discussing until you reach consensus",w:["strict top-down orders","never holding meetings","always working from home"]},
+  {q:"A 'borrel' is...",c:"informal drinks & snacks with colleagues",w:["a type of tax","a legal contract","a museum"]},
+  {q:"On your birthday at a Dutch office, you usually...",c:"bring treats for your colleagues",w:["get the day off","receive gifts from the boss","do nothing"]},
+  {q:"Dutch communication style is generally...",c:"direct",w:["very indirect","silent and formal","always written"]},
+  {q:"Do Dutch colleagues normally address each other as 'meneer/mevrouw'?",c:"No - first names are normal",w:["Yes, always","Only the boss is named","Only in writing"]}
+];
+
+/* ================= STUDY REFERENCE DATA ================= */
+const REF_MEANINGS=[
+  ["op","on"],["in","in"],["onder","under"],["boven","above / on top"],["naast","next to"],
+  ["tussen","between"],["achter","behind"],["voor","in front of / before"],["bij","at / near / with (someone)"],
+  ["naar","to (direction)"],["van","from / of"],["uit","out of / from (origin)"],["met","with"],
+  ["om","at (clock time) / around"],["over","over / about"],["door","through"],["langs","past / along"],
+  ["tot","until / up to"],["tegenover","opposite"],["rond","around"],["zonder","without"],
+  ["tijdens","during"],["vanaf","from (a starting point)"],["richting","towards"]
+];
+const REF_COMBOS=[
+  ["wachten op","to wait for"],["denken aan","to think of"],["houden van","to love / like"],
+  ["kijken naar","to watch"],["luisteren naar","to listen to"],["zoeken naar","to look for"],
+  ["vragen naar","to ask about"],["praten over","to talk about"],["beginnen met","to start with"],
+  ["stoppen met","to stop / quit"],["helpen met","to help with"],["bang zijn voor","to be afraid of"],
+  ["zin hebben in","to feel like"],["tevreden zijn met","to be satisfied with"],["wennen aan","to get used to"],
+  ["lachen om","to laugh at"],["deelnemen aan","to take part in"],["geloven in","to believe in"]
+];
+const REF_CULT=[
+  {h:"17th century - Golden Age",lines:[
+    "Style: <b>realistic</b>, detailed; wealth from trade.",
+    "<b>Rembrandt</b> - The Night Watch (dramatic light, tells a story, huge).",
+    "<b>Vermeer</b> - The Milkmaid, Girl with a Pearl Earring (light, daily life).",
+    "<b>Rachel Ruysch</b> - flower still lifes (detail, light/dark)."]},
+  {h:"19th century - landscapes & identity",lines:[
+    "Themes: nature, emotion, the inner world.",
+    "<b>Van Gogh</b> - Starry Night, self-portraits (impressionistic, brushstrokes).",
+    "<b>Mesdag</b> - The Hague beach & sea scenes (Hague School)."]},
+  {h:"20th century - Modernism",lines:[
+    "Breaking traditions, personal, conceptual.",
+    "<b>Mondriaan</b> - abstract, primary colours, applied art.",
+    "<b>Escher</b> - mathematical illusions.",
+    "<b>Bas Jan Ader</b> - conceptual, performance-based.",
+    "<b>Rineke Dijkstra</b> - photography, identity & growing up."]},
+  {h:"21st century - contemporary",lines:[
+    "Conceptual and interdisciplinary.",
+    "<b>Iris van Herpen</b> - fashion designer, 3D printing, wearable.",
+    "<b>Studio Drift</b> - nature + technology, in & outside the museum."]},
+  {h:"Music",lines:[
+    "<b>Sweelinck</b> (17th) - organist of the Oude Kerk, Amsterdam.",
+    "<b>Diepenbrock</b> (19th) - lighter, romantic.",
+    "<b>Simeon ten Holt</b> - Canto Ostinato (minimal music).",
+    "<b>Joep Beving</b> - neoclassical piano.",
+    "Modern: André Hazes jr (levenslied), Armin van Buuren (electronic), Froukje (Dutch pop)."]},
+  {h:"Architecture & museums",lines:[
+    "<b>Berlage</b> - architect (Beurs van Berlage).",
+    "<b>Rem Koolhaas</b> - Rotterdam, Utrecht, Beijing (CCTV).",
+    "Museums: Rijksmuseum & Stedelijk (Amsterdam), Kröller-Müller (Veluwe, Van Gogh), Anne Frank House, NEMO, Voorlinden (Den Haag)."]},
+  {h:"Economy & business",lines:[
+    "<b>Randstad</b>: Amsterdam, Rotterdam, Den Haag, Utrecht. Seaport = Rotterdam, airport Schiphol = Amsterdam.",
+    "<b>Brainport</b>: Eindhoven, high-tech (ASML).",
+    "Big firms: ASML, Philips, Heineken, ING, Nationale-Nederlanden, APG."]},
+  {h:"Legal forms (register at the KVK)",lines:[
+    "<b>Eenmanszaak</b> (zzp) - easy, but <b>personally liable</b> for debts.",
+    "<b>VOF</b> - general partnership, no minimum capital.",
+    "<b>Maatschap</b> - for professionals (dentist, lawyer...).",
+    "<b>BV</b> - private limited, shares, min. ~€0.01.",
+    "<b>NV</b> - public limited, shares trade on the stock exchange, min. <b>€45,000</b>."]},
+  {h:"BTW (VAT) rates",lines:[
+    "<b>0%</b> - ships, aircraft and their supplies.",
+    "<b>9%</b> - food & drink, books, hairdressers.",
+    "<b>21%</b> - most goods & services (e.g. electronics)."]},
+  {h:"Business etiquette",lines:[
+    "Be on time (5 min early is appreciated).",
+    "<b>Direct</b> communication; flat hierarchy.",
+    "<b>Poldermodel</b> - talk until you reach consensus.",
+    "First names, eye contact; handshake when meeting/leaving clients.",
+    "Your birthday = <b>you</b> bring treats.",
+    "Work-life balance matters; the <b>borrel</b> = informal drinks Thu/Fri ~16:00."]}
+];
+
+/* ================= ENGINE ================= */
+const ROUND=15;
+const view=document.getElementById("screen");
+const prog=document.getElementById("prog");
+
+let round=[], idx=0, score=0, locked=false, roundSize=ROUND, lastTopic=null;
+let topView="quiz", studySub="prep";
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ---- top navigation ---- */
+function setNav(){
+  document.getElementById("nav-quiz").classList.toggle("on",topView==="quiz");
+  document.getElementById("nav-study").classList.toggle("on",topView==="study");
+}
+document.getElementById("nav-quiz").onclick=()=>{topView="quiz";setNav();home();};
+document.getElementById("nav-study").onclick=()=>{topView="study";setNav();renderStudy();};
+
+/* ---- quiz home ---- */
+function home(){
+  lastTopic=null;prog.style.display="none";
+  view.innerHTML=`
+    <div class="home">
+      <h2>Choose a quiz</h2>
+      <p>All multiple choice. Questions and answers reshuffle every round.</p>
+      <button class="topic t-prepm" onclick="start('prepm')">Preposition meanings<small>pure meanings only - "what does op mean?"</small></button>
+      <button class="topic t-prep" onclick="start('prep')">Prepositions (full)<small>meanings + verb combos (wachten op, denken aan...)</small></button>
+      <button class="topic t-cult" onclick="start('cult')">Art &amp; Culture<small>painters, music, museums, economy, etiquette</small></button>
+      <button class="topic t-mix" onclick="start('mix')">Mixed<small>a bit of everything</small></button>
+      <div class="setting">
+        <label>Questions per round</label>
+        <div class="seg" id="seg">
+          <button data-n="10">10</button>
+          <button data-n="15" class="on">15</button>
+          <button data-n="20">20</button>
+        </div>
+      </div>
+    </div>`;
+  document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll("#seg button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");roundSize=+b.dataset.n;
+  });
+}
+
+function poolFor(t){
+  if(t==="prepm")return PREP_MEANINGS;
+  if(t==="prep")return PREP;
+  if(t==="cult")return CULT;
+  return PREP.concat(CULT);
+}
+
+function start(topic){
+  topView="quiz";setNav();
+  lastTopic=topic;
+  const pool=shuffle(poolFor(topic));
+  const n=Math.min(roundSize,pool.length);
+  round=pool.slice(0,n).map(item=>{
+    const opts=shuffle([{t:item.c,ok:true},...item.w.map(x=>({t:x,ok:false}))]);
+    return {q:item.q,opts,ex:item.ex||null};
+  });
+  idx=0;score=0;prog.style.display="block";
+  showQ();
+}
+
+function showQ(){
+  locked=false;
+  if(idx>=round.length){return results();}
+  const item=round[idx];
+  prog.querySelector("i").style.width=(idx/round.length*100)+"%";
+  const keys=["A","B","C","D"];
+  let html=`<div class="qwrap">
+    <div class="qmeta"><span>Question ${idx+1} of ${round.length}</span><span>Score: ${score}</span></div>
+    <div class="q">${item.q}</div>
+    <div class="opts">`;
+  item.opts.forEach((o,i)=>{
+    html+=`<button class="opt" onclick="pick(${i})"><span class="key">${keys[i]}</span><span>${o.t}</span></button>`;
+  });
+  html+=`</div><div class="ex" id="ex"></div></div>`;
+  view.innerHTML=html;
+  const f=document.createElement("div");
+  f.className="footer";
+  f.innerHTML=`<button class="next" id="next" onclick="idx++;showQ()">Next</button>`;
+  view.appendChild(f);
+}
+
+function pick(i){
+  if(locked)return;locked=true;
+  const item=round[idx];
+  const btns=document.querySelectorAll(".opt");
+  const correctIdx=item.opts.findIndex(o=>o.ok);
+  btns.forEach((b,j)=>{
+    b.classList.add("dim");b.style.pointerEvents="none";
+    if(j===correctIdx){b.classList.remove("dim");b.classList.add("right");}
+    if(j===i&&!item.opts[i].ok){b.classList.remove("dim");b.classList.add("wrong");}
+  });
+  if(item.opts[i].ok)score++;
+  if(item.ex){const ex=document.getElementById("ex");ex.innerHTML=item.ex;ex.classList.add("show");}
+  const nb=document.getElementById("next");
+  nb.style.visibility="visible";
+  nb.textContent=(idx+1>=round.length)?"See results":"Next";
+  if(nb.scrollIntoView)nb.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+function results(){
+  prog.querySelector("i").style.width="100%";
+  const pct=Math.round(score/round.length*100);
+  const deg=pct*3.6;
+  const msg=pct>=90?"Outstanding - exam ready.":pct>=75?"Strong. A few to polish.":pct>=50?"Getting there - run it again.":"Keep drilling, it'll stick.";
+  view.innerHTML=`<div class="res">
+    <div class="ring" style="--deg:${deg}deg"><div class="inner">
+      <div class="pct">${pct}%</div></div></div>
+    <div class="sub">${score} / ${round.length} correct</div>
+    <h2>Round complete</h2>
+    <p class="msg">${msg}</p>
+    <div class="btns">
+      <button class="again" onclick="start('${lastTopic}')">Play again (reshuffled)</button>
+      <button class="home-btn" onclick="home()">Change quiz</button>
+    </div>
+  </div>`;
+}
+
+/* ---- study page ---- */
+function renderStudy(){
+  prog.style.display="none";
+  view.innerHTML=`
+    <div class="subtabs">
+      <button class="sub" id="sub-prep" onclick="studyTab('prep')">Prepositions</button>
+      <button class="sub" id="sub-cult" onclick="studyTab('cult')">Art &amp; Culture</button>
+    </div>
+    <div id="studybody"></div>`;
+  studyTab(studySub);
+}
+function studyTab(s){
+  studySub=s;
+  document.getElementById("sub-prep").classList.toggle("on",s==="prep");
+  document.getElementById("sub-cult").classList.toggle("on",s==="cult");
+  const body=document.getElementById("studybody");
+  body.innerHTML = (s==="prep") ? prepStudyHTML() : cultStudyHTML();
+  window.scrollTo(0,0);
+}
+function rows2(arr){return arr.map(r=>`<div class="row2"><span class="nl">${r[0]}</span><span class="en">${r[1]}</span></div>`).join("");}
+function prepStudyHTML(){
+  return `
+    <p class="note">Learn the plain meanings first, then the fixed verb pairs you can't reason out.</p>
+    <div class="scard"><h3><span class="dot"></span>Meanings</h3>${rows2(REF_MEANINGS)}</div>
+    <div class="scard"><h3><span class="dot"></span>Verb + preposition (memorise)</h3>${rows2(REF_COMBOS)}</div>`;
+}
+function cultStudyHTML(){
+  return REF_CULT.map(sec=>
+    `<div class="scard"><h3><span class="dot"></span>${sec.h}</h3>${
+      sec.lines.map(l=>`<div class="sline">${l}</div>`).join("")
+    }</div>`).join("");
+}
+
+/* ---- boot ---- */
+setNav();
+home();
+</script>
+</body>
+</html>
